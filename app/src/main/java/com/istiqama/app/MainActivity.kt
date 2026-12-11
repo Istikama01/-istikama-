@@ -1,19 +1,18 @@
 package com.istiqama.app
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,25 +22,23 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         scheduleNext(this)
+        lightTheme.value = prefs().getBoolean("light", false)
         setContent {
-            val colors = if (isSystemInDarkTheme())
-                darkColorScheme(primary = Color(0xFF7FD1B0))
-            else lightColorScheme(primary = Color(0xFF0F6B50))
-            MaterialTheme(colorScheme = colors) { App() }
+            val light = lightTheme.value
+            LaunchedEffect(light) {
+                val bars = if (light) SystemBarStyle.light(0, 0) else SystemBarStyle.dark(0)
+                enableEdgeToEdge(bars, bars)
+            }
+            MaterialTheme(colorScheme = appColors(light)) { App() }
         }
     }
 }
@@ -50,8 +47,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App() {
     val tabs = listOf(
-        "Намаз" to Icons.Filled.Notifications,
+        "Главная" to Icons.Filled.Home,
         "Кибла" to Icons.Filled.LocationOn,
+        "Намазы" to Icons.Filled.CheckCircle,
         "Бойкот" to Icons.Filled.ShoppingCart,
         "Настройки" to Icons.Filled.Settings
     )
@@ -71,9 +69,11 @@ fun App() {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             when (tab) {
-                0 -> PrayerScreen()
-                3 -> SettingsScreen()
-                else -> Text("Скоро будет", Modifier.padding(16.dp))
+                0 -> HomeScreen()
+                1 -> QiblaScreen()
+                2 -> TrackerScreen()
+                3 -> BoycottScreen()
+                else -> SettingsScreen()
             }
         }
     }
@@ -101,28 +101,6 @@ fun findLocation(context: Context, done: () -> Unit) {
 }
 
 @Composable
-fun PrayerScreen() {
-    val context = LocalContext.current
-    var version by remember { mutableIntStateOf(0) }
-    val times = remember(version) { prayerTimes(context, Calendar.getInstance()) }
-    val format = SimpleDateFormat("HH:mm", Locale.getDefault())
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        findLocation(context) { version++ }
-    }
-    if (times.isEmpty()) Text("Определите местоположение, чтобы увидеть время намаза", Modifier.padding(16.dp))
-    times.forEach { (name, time) ->
-        ListItem(headlineContent = { Text(name) }, trailingContent = { Text(format.format(time)) })
-        HorizontalDivider()
-    }
-    Button(
-        onClick = {
-            ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS))
-        },
-        modifier = Modifier.padding(16.dp).fillMaxWidth()
-    ) { Text("Определить местоположение") }
-}
-
-@Composable
 fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
@@ -140,6 +118,15 @@ fun SettingsScreen() {
     var hanafi by remember { mutableStateOf(prefs.getBoolean("hanafi", false)) }
     val service = Intent(context, AzanService::class.java)
 
+    ListItem(
+        headlineContent = { Text("Светлая тема") },
+        trailingContent = {
+            Switch(lightTheme.value, { on ->
+                lightTheme.value = on
+                prefs.edit().putBoolean("light", on).apply()
+            })
+        }
+    )
     Text("Азан", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
     azans.indices.forEach { i ->
         Choice("Азан ${i + 1}", azan == i) {
