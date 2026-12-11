@@ -5,6 +5,15 @@ import android.hardware.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import coil.compose.AsyncImage
@@ -70,18 +79,46 @@ fun HomeScreen() {
         findLocation(context) { version++ }
     }
 
-    Panel {
-        Text("Следующий намаз", color = MaterialTheme.colorScheme.primary)
-        if (next == null) Text("Определите местоположение") else {
-            val left = (next.second.time - now) / 1000
-            Text(next.first, style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Serif)
-            Text(String.format("%02d:%02d:%02d", left / 3600, left / 60 % 60, left % 60),
-                style = MaterialTheme.typography.displayMedium)
+    val hijri = HijrahDate.now()
+    val months = listOf("мухаррам", "сафар", "раби аль-авваль", "раби ас-сани", "джумада аль-уля",
+        "джумада ас-сани", "раджаб", "шаабан", "рамадан", "шавваль", "зуль-каада", "зуль-хиджа")
+    Box(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(28.dp))
+        .background(Brush.verticalGradient(listOf(Color(0xFF1F5A47), Color(0xFF0E241D))))) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            val shade = gold.copy(alpha = 0.18f)
+            drawArc(shade, 180f, 180f, true, Offset(w * 0.58f, h * 0.62f), Size(w * 0.3f, h * 0.5f))
+            drawRect(shade, Offset(w * 0.55f, h * 0.86f), Size(w * 0.36f, h * 0.14f))
+            listOf(0.51f, 0.92f).forEach { x ->
+                drawRect(shade, Offset(w * x, h * 0.45f), Size(w * 0.025f, h * 0.55f))
+                drawCircle(shade, w * 0.022f, Offset(w * (x + 0.0125f), h * 0.43f))
+            }
+        }
+        Column(Modifier.padding(24.dp)) {
+            Text("${hijri.get(ChronoField.DAY_OF_MONTH)} ${months[hijri.get(ChronoField.MONTH_OF_YEAR) - 1]} " +
+                "${hijri.get(ChronoField.YEAR)} г. х.", color = gold)
+            Spacer(Modifier.height(16.dp))
+            if (next == null) Text("Определите местоположение", color = Color.White) else {
+                val left = (next.second.time - now) / 1000
+                Text("До намаза ${next.first}", color = Color.White)
+                Text(String.format("%02d:%02d:%02d", left / 3600, left / 60 % 60, left % 60),
+                    color = Color.White, style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Serif)
+                Text("в ${format.format(next.second)}", color = gold)
+            }
         }
     }
     today.forEach { (name, time) ->
-        ListItem(headlineContent = { Text(name) }, trailingContent = { Text(format.format(time)) })
-        HorizontalDivider()
+        val active = next?.first == name
+        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = if (active) gold.copy(alpha = 0.25f)
+                else MaterialTheme.colorScheme.surfaceContainer)) {
+            Row(Modifier.padding(18.dp)) {
+                Text(name, Modifier.weight(1f), fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                Text(format.format(time), style = MaterialTheme.typography.titleMedium)
+            }
+        }
     }
     Button(
         onClick = {
@@ -154,7 +191,10 @@ fun TrackerScreen() {
     val key = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     val today = "done_" + key.format(Date())
     var done by remember { mutableStateOf(prefs.getStringSet(today, emptySet())!!.toSet()) }
-    Panel { Text("Сегодня: ${done.size} / 5", style = MaterialTheme.typography.headlineSmall) }
+    Panel {
+        Text("Сегодня: ${done.size} / 5", style = MaterialTheme.typography.headlineSmall)
+        LinearProgressIndicator({ done.size / 5f }, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
     listOf("Фаджр", "Зухр", "Аср", "Магриб", "Иша").forEach { name ->
         ListItem(
             headlineContent = { Text(name) },
