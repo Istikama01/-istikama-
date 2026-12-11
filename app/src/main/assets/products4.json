@@ -1,0 +1,90 @@
+[
+ {
+  "cat": "grocery",
+  "name": "SodaStream",
+  "label": "Приоритетная цель BDS",
+  "desc": "SodaStream включён в потребительские приоритетные цели BDS. Подробности и обоснование смотри в официальном руководстве.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/SodaStream%20set.jpg?width=600",
+  "credit": "Santeri Viinamäki, CC BY-SA",
+  "page": "https://commons.wikimedia.org/wiki/File:SodaStream_set.jpg"
+ },
+ {
+  "cat": "tech",
+  "name": "HP / Hewlett Packard",
+  "label": "Приоритетная цель BDS",
+  "desc": "HP указан в списке приоритетных целей BDS. Карточка относится к кампании бойкота, а не к оценке качества или безопасности техники.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/HP%20laptop%20on%20a%20table.jpg?width=600",
+  "credit": "Verified legend, CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:HP_laptop_on_a_table.jpg"
+ },
+ {
+  "cat": "tech",
+  "name": "Dell",
+  "label": "Приоритетная цель BDS",
+  "desc": "Dell указан в списке приоритетных целей BDS. Основания и подробности кампании доступны в руководстве BDS.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Dell%20Laptop.jpg?width=600",
+  "credit": "Allan Kibe, CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dell_Laptop.jpg"
+ },
+ {
+  "cat": "tech",
+  "name": "Intel",
+  "label": "Приоритетная цель BDS",
+  "desc": "Intel указан в списке приоритетных целей BDS. Это позиция кампании; смотри официальный источник для контекста.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://olcha.uz/image/700x700/products/jrEdMvwEQssE87DOfwa8suhqZ6OXJihHqxGseXQwox5OejYowRfF7lP51MLO.jpg",
+  "credit": "Olcha, изображение товара на странице продавца",
+  "page": "https://olcha.uz/ru/product/view/processor-intel-core-i5-13400f-25-ghz-20mb-oem-lga1700-raptor-lake"
+ },
+ {
+  "cat": "tech",
+  "name": "Siemens",
+  "label": "Приоритетная цель BDS",
+  "desc": "Siemens указан в перечне приоритетных целей BDS. Сверяй актуальный статус с первоисточником.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://eu-images.contentstack.com/v3/assets/blt6b0f74e5591baa03/blt29cde1d4995aee94/69e675766de3943ac4f83a15/Siemens.jpg?auto=webp&disable=upscale&format=jpg&quality=80&width=1280",
+  "credit": "AI Business, изображение на странице издателя",
+  "page": "https://aibusiness.com/generative-ai/siemens-trials-nvidia-powered-humanoid"
+ },
+ {
+  "cat": "services",
+  "name": "Airbnb",
+  "label": "Цель кампании давления BDS",
+  "desc": "BDS относит Airbnb к целям давления. Это отличается от призыва к потребительскому бойкоту: смотри точную категорию в руководстве.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://c3eeedc15c0611d84c18-6d9497f165d09befa49b878e755ba3c4.ssl.cf4.rackcdn.com/photos/blogs/article-629-1717929346.jpg",
+  "credit": "Corporate Keys Australia, изображение на странице издателя",
+  "page": "https://www.corporatekeysaustralia.com.au/accommodation/news/melbourne-makes-significant-decision-on-airbnb-amid-housing-crisis"
+ },
+ {
+  "cat": "services",
+  "name": "Booking.com",
+  "label": "Цель кампании давления BDS",
+  "desc": "Booking.com указан среди целей давления BDS. Не путай категорию давления с приоритетной потребительской целью.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Booking.com%20Logo.svg?width=600",
+  "credit": "Booking.com, общественное достояние как текстовый логотип",
+  "page": "https://commons.wikimedia.org/wiki/File:Booking.com_Logo.svg"
+ },
+ {
+  "cat": "services",
+  "name": "Expedia",
+  "label": "Цель кампании давления BDS",
+  "desc": "Expedia указан среди целей давления BDS. Смотри официальный перечень для подробностей.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Expedia%20inc%20logo.png?width=600",
+  "credit": "Expedia, Inc., общественное достояние как текстовый логотип",
+  "page": "https://commons.wikimedia.org/wiki/File:Expedia_inc_logo.png"
+ }
+]
