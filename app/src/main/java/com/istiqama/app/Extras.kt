@@ -1,6 +1,11 @@
 package com.istiqama.app
 
 import android.content.Context
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -35,6 +40,17 @@ private fun http(url: String, body: JSONObject? = null, token: String? = null, m
     val text = (if (ok) c.inputStream else c.errorStream).bufferedReader().use { it.readText() }
     if (!ok) error(JSONObject(text).getJSONObject("error").getString("message"))
     return JSONObject(text)
+}
+
+private fun explain(m: String?): String = when {
+    m == null -> "неизвестная ошибка"
+    "OPERATION_NOT_ALLOWED" in m || "CONFIGURATION_NOT_FOUND" in m -> "в Firebase не включён этот способ входа"
+    "EMAIL_EXISTS" in m -> "такая почта уже есть, нажмите «Войти»"
+    "INVALID_LOGIN_CREDENTIALS" in m -> "неверная почта или пароль"
+    "WEAK_PASSWORD" in m -> "пароль должен быть не короче 6 символов"
+    "INVALID_EMAIL" in m -> "проверьте адрес почты"
+    "blocked" in m -> "ключ Firebase ограничен. $m"
+    else -> m
 }
 
 private fun auth(action: String, body: JSONObject) =
@@ -91,7 +107,7 @@ fun AccountAndCity() {
                 status = withContext(Dispatchers.IO) { work() }
                 after()
             } catch (e: Exception) {
-                status = "Не получилось: ${e.message}"
+                status = "Не получилось: ${explain(e.message)}"
             }
             busy = false
         }
@@ -103,6 +119,29 @@ fun AccountAndCity() {
         prefs.edit().putString("refresh", r.getString("refreshToken")).putString("email", r.getString("email")).apply()
         "Вы вошли"
     }) { user = prefs.getString("email", null) }
+
+    fun google() {
+        scope.launch {
+            busy = true
+            try {
+                val option = GetSignInWithGoogleOption.Builder(context.getString(R.string.web_client_id).trim()).build()
+                val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                val credential = CredentialManager.create(context).getCredential(context, request).credential
+                val idToken = GoogleIdTokenCredential.createFrom((credential as CustomCredential).data).idToken
+                val r = withContext(Dispatchers.IO) {
+                    auth("signInWithIdp", JSONObject().put("postBody", "id_token=$idToken&providerId=google.com")
+                        .put("requestUri", "http://localhost").put("returnSecureToken", true))
+                }
+                prefs.edit().putString("refresh", r.getString("refreshToken"))
+                    .putString("email", r.getString("email")).apply()
+                user = r.getString("email")
+                status = "Вы вошли"
+            } catch (e: Exception) {
+                status = "Google: ${explain(e.message)}"
+            }
+            busy = false
+        }
+    }
 
     val wide = Modifier.fillMaxWidth()
     Panel {
@@ -122,6 +161,7 @@ fun AccountAndCity() {
         Text("Аккаунт", style = MaterialTheme.typography.titleMedium)
         if (user == null) {
             Text("После входа трекер и настройки можно сохранить в облаке и вернуть на новом телефоне.")
+            Button({ google() }, wide, enabled = !busy) { Text("Войти через Google") }
             OutlinedTextField(email, { email = it }, wide, label = { Text("Почта") }, singleLine = true)
             OutlinedTextField(password, { password = it }, wide, label = { Text("Пароль") },
                 singleLine = true, visualTransformation = PasswordVisualTransformation())
