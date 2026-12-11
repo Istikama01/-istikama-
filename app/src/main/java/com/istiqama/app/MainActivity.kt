@@ -127,6 +127,7 @@ fun SettingsScreen() {
             })
         }
     )
+    AccountAndCity()
     Text("Азан", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
     azans.indices.forEach { i ->
         Choice("Азан ${i + 1}", azan == i) {
