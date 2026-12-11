@@ -1,0 +1,57 @@
+[
+ {
+  "cat": "services",
+  "name": "Google",
+  "label": "Цель кампании давления BDS",
+  "desc": "Google указан в категории pressure targets. Это не та же категория, что потребительские приоритетные цели.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://idsb.tmgrup.com.tr/ly/uploads/images/2023/11/06/299948.jpg",
+  "credit": "Daily Sabah, изображение на странице издателя",
+  "page": "https://www.dailysabah.com/business/tech/google-faces-another-high-stakes-antitrust-trial-in-epic-games-case"
+ },
+ {
+  "cat": "services",
+  "name": "Amazon",
+  "label": "Цель кампании давления BDS",
+  "desc": "Amazon указан в категории pressure targets. Для понимания различий категорий открой руководство BDS.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Amazon%20logo.svg?width=600",
+  "credit": "Amazon.com, Inc., общественное достояние как текстовый логотип",
+  "page": "https://commons.wikimedia.org/wiki/File:Amazon_logo.svg"
+ },
+ {
+  "cat": "other",
+  "name": "Disney+",
+  "label": "Приоритетная цель BDS",
+  "desc": "Disney+ указан в списке приоритетных целей BDS. Смотри официальный источник и дату списка.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Disney%20Plus%20logo.svg?width=600",
+  "credit": "Disney, общественное достояние как текстовый логотип",
+  "page": "https://commons.wikimedia.org/wiki/File:Disney_Plus_logo.svg"
+ },
+ {
+  "cat": "other",
+  "name": "AXA",
+  "label": "Приоритетная цель BDS",
+  "desc": "AXA указан в перечне приоритетных целей BDS. Это финансовая компания, не продукт питания.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/AXA%20logo.png?width=600",
+  "credit": "AXA, общественное достояние как текстовый логотип",
+  "page": "https://commons.wikimedia.org/wiki/File:AXA_logo.png"
+ },
+ {
+  "cat": "other",
+  "name": "RE/MAX",
+  "label": "Приоритетная цель BDS",
+  "desc": "RE/MAX указан в перечне приоритетных целей BDS. Карточка добавлена для полноты списка, это не еда или напиток.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/REMAXOffice.jpg?width=600",
+  "credit": "Wikimedia Commons contributor, см. страницу файла",
+  "page": "https://commons.wikimedia.org/wiki/File:REMAXOffice.jpg"
+ }
+]
