@@ -224,13 +224,15 @@ fun BoycottScreen() {
     var query by remember { mutableStateOf("") }
     val loaded = remember {
         runCatching {
-            val array = JSONArray(context.assets.open("products.json").bufferedReader().use { it.readText() })
-            List(array.length()) { array.getJSONObject(it) }
+            (1..5).flatMap { n ->
+                val array = JSONArray(context.assets.open("products$n.json").bufferedReader().use { it.readText() })
+                List(array.length()) { array.getJSONObject(it) }
+            }
         }
     }
     if (loaded.isFailure) {
         Panel {
-            Text("Не удалось загрузить список бойкота. Проверьте, что файл лежит в app/src/main/assets/products.json")
+            Text("Не удалось загрузить список бойкота. Проверьте, что файл лежит в app/src/main/assets (products1.json … products5.json)")
             Text(loaded.exceptionOrNull().toString(), style = MaterialTheme.typography.bodySmall)
         }
         return
