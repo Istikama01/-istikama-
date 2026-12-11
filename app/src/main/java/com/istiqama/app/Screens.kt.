@@ -5,6 +5,10 @@ import android.hardware.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -182,11 +186,27 @@ fun BoycottScreen() {
         val array = JSONArray(context.assets.open("products.json").bufferedReader().use { it.readText() })
         List(array.length()) { array.getJSONObject(it) }
     }
+    var category by remember { mutableStateOf("") }
+    val categories = listOf("" to "Все", "drinks" to "Напитки", "snacks" to "Снеки", "fastfood" to "Фастфуд",
+        "grocery" to "Продукты", "produce" to "Овощи и фрукты", "fuel" to "Заправки", "tech" to "Техника",
+        "services" to "Услуги", "other" to "Другое")
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        categories.forEach { (id, title) ->
+            FilterChip(category == id, { category = id }, label = { Text(title) })
+        }
+    }
     OutlinedTextField(query, { query = it }, label = { Text("Поиск бренда") },
         singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     Panel { Text("Информация может меняться. Бойкот и халяль/харам — разные вопросы. Проверяйте источник.") }
-    products.filter { it.getString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
+    products.filter { category == "" || it.getString("cat") == category }.filter { it.getString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
         Panel {
+            if (p.has("photo")) {
+                AsyncImage(ImageRequest.Builder(context).data(p.getString("photo"))
+                    .addHeader("User-Agent", "Istiqama/0.3 (Android)").build(),
+                    p.getString("name"), Modifier.fillMaxWidth().height(180.dp))
+                TextButton({ links.openUri(p.getString("page")) }) { Text("Фото: " + p.optString("credit")) }
+            }
             Text(p.getString("name"), style = MaterialTheme.typography.titleMedium)
             Text(p.optString("label"), color = MaterialTheme.colorScheme.primary)
             Text(p.optString("desc"), style = MaterialTheme.typography.bodySmall)
