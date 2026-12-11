@@ -222,10 +222,20 @@ fun BoycottScreen() {
     val context = LocalContext.current
     val links = LocalUriHandler.current
     var query by remember { mutableStateOf("") }
-    val products = remember {
-        val array = JSONArray(context.assets.open("products.json").bufferedReader().use { it.readText() })
-        List(array.length()) { array.getJSONObject(it) }
+    val loaded = remember {
+        runCatching {
+            val array = JSONArray(context.assets.open("products.json").bufferedReader().use { it.readText() })
+            List(array.length()) { array.getJSONObject(it) }
+        }
     }
+    if (loaded.isFailure) {
+        Panel {
+            Text("Не удалось загрузить список бойкота. Проверьте, что файл лежит в app/src/main/assets/products.json")
+            Text(loaded.exceptionOrNull().toString(), style = MaterialTheme.typography.bodySmall)
+        }
+        return
+    }
+    val products = loaded.getOrThrow()
     var category by remember { mutableStateOf("") }
     val categories = listOf("" to "Все", "drinks" to "Напитки", "snacks" to "Снеки", "fastfood" to "Фастфуд",
         "grocery" to "Продукты", "produce" to "Овощи и фрукты", "fuel" to "Заправки", "tech" to "Техника",
@@ -239,18 +249,18 @@ fun BoycottScreen() {
     OutlinedTextField(query, { query = it }, label = { Text("Поиск бренда") },
         singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     Panel { Text("Информация может меняться. Бойкот и халяль/харам — разные вопросы. Проверяйте источник.") }
-    products.filter { category == "" || it.getString("cat") == category }.filter { it.getString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
+    products.filter { category == "" || it.optString("cat") == category }.filter { it.optString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
         Panel {
             if (p.has("photo")) {
-                AsyncImage(ImageRequest.Builder(context).data(p.getString("photo"))
+                AsyncImage(ImageRequest.Builder(context).data(p.optString("photo"))
                     .addHeader("User-Agent", "Istiqama/0.3 (Android)").build(),
-                    p.getString("name"), Modifier.fillMaxWidth().height(180.dp))
-                TextButton({ links.openUri(p.getString("page")) }) { Text("Фото: " + p.optString("credit")) }
+                    p.optString("name"), Modifier.fillMaxWidth().height(180.dp))
+                TextButton({ runCatching { links.openUri(p.optString("page")) } }) { Text("Фото: " + p.optString("credit")) }
             }
-            Text(p.getString("name"), style = MaterialTheme.typography.titleMedium)
+            Text(p.optString("name"), style = MaterialTheme.typography.titleMedium)
             Text(p.optString("label"), color = MaterialTheme.colorScheme.primary)
             Text(p.optString("desc"), style = MaterialTheme.typography.bodySmall)
-            TextButton({ links.openUri(p.getString("url")) }) { Text(p.optString("source", "Источник")) }
+            TextButton({ runCatching { links.openUri(p.optString("url")) } }) { Text(p.optString("source", "Источник")) }
         }
     }
 }
