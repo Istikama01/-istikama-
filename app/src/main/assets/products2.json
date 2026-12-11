@@ -1,0 +1,90 @@
+[
+ {
+  "cat": "drinks",
+  "name": "Smartwater",
+  "label": "Упоминается в кампании PSC",
+  "desc": "Smartwater назван в перечне брендов кампании PSC, опубликованном Ethical Consumer.",
+  "source": "Ethical Consumer · Coca-Cola",
+  "url": "https://www.ethicalconsumer.org/ethical-shopping/boycotts/coca-cola",
+  "photo": "https://i5.walmartimages.com/asr/40c3584b-7314-4def-bb39-6031ca659eea.74d43fa40d40ae7d39f32bccf045ed93.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768",
+  "credit": "Walmart, изображение товара на странице продавца",
+  "page": "https://www.walmart.com/ip/45912953"
+ },
+ {
+  "cat": "snacks",
+  "name": "Bamba (Osem)",
+  "label": "Указан в локальной кампании",
+  "desc": "CU Muslim Action Committee упоминает Bamba в материалах своей кампании. Это локальная кампания организации, не глобальная приоритетная цель BDS.",
+  "source": "CU Muslim Action Committee",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://a-static.mlcdn.com.br/undefinedxundefined/salgadinho-bamba-osem-100g/casasantaluzia2/27509/f39c1e6ad21fc00e898515ab27bcf94e.jpeg",
+  "credit": "Magazine Luiza, изображение товара на странице продавца",
+  "page": "https://www.magazineluiza.com.br/salgadinho-bamba-osem-100g/p/ha17fbf621/me/sgap/"
+ },
+ {
+  "cat": "snacks",
+  "name": "Bissli (Osem)",
+  "label": "Указан в локальной кампании",
+  "desc": "Bissli указан в материалах CU Muslim Action Committee. Не смешивай локальную кампанию с официальным глобальным списком приоритетных целей BDS.",
+  "source": "CU Muslim Action Committee",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bissli-%D7%91%D6%B4%D6%BC%D7%99%D7%A1%D6%B0%D7%9C%D6%B4%D7%99.jpg?width=600",
+  "credit": "Peteravivangel, CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bissli-%D7%91%D6%B4%D6%BC%D7%99%D7%A1%D6%B0%D7%9C%D6%B4%D7%99.jpg"
+ },
+ {
+  "cat": "snacks",
+  "name": "Sabra",
+  "label": "Указан в локальной кампании",
+  "desc": "CU Muslim Action Committee упоминает продукцию Sabra в своей кампании. Источник и страна продажи указаны в описании кампании.",
+  "source": "CU Muslim Action Committee",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Sabra%20hummus%20container.jpg?width=600",
+  "credit": "Thomson200, CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sabra_hummus_container.jpg"
+ },
+ {
+  "cat": "snacks",
+  "name": "Sadaf",
+  "label": "Указан в локальной кампании",
+  "desc": "Sadaf упоминается в материалах CU Muslim Action Committee. Это не означает, что все продукты с похожим названием имеют одинакового производителя.",
+  "source": "CU Muslim Action Committee",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://sadafaria.com/wp-content/uploads/2022/09/Sadaf-cookies-butter.png",
+  "credit": "Sadaf Aria Food Company, изображение на официальной странице бренда",
+  "page": "https://sadafaria.com/shop/"
+ },
+ {
+  "cat": "fastfood",
+  "name": "McDonald’s",
+  "label": "Органическая кампания, поддерживаемая BDS",
+  "desc": "BDS различает органические кампании, начатые общественными движениями и поддерживаемые BDS, и собственные приоритетные цели. McDonald’s указан в органической категории.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/McDonalds%20Golden%20Arches.jpg?width=600",
+  "credit": "Wikimedia Commons contributor, см. страницу файла",
+  "page": "https://commons.wikimedia.org/wiki/File:McDonalds_Golden_Arches.jpg"
+ },
+ {
+  "cat": "fastfood",
+  "name": "Burger King",
+  "label": "Органическая кампания, поддерживаемая BDS",
+  "desc": "Указан в органических кампаниях бойкота, которые BDS поддерживает, но не инициировал как собственные приоритетные кампании.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Burgerkingrestaurant.jpg?width=600",
+  "credit": "Coolcaesar, см. страницу файла",
+  "page": "https://commons.wikimedia.org/wiki/File:Burgerkingrestaurant.jpg"
+ },
+ {
+  "cat": "fastfood",
+  "name": "Pizza Hut",
+  "label": "Органическая кампания, поддерживаемая BDS",
+  "desc": "Назван в органической категории BDS. Основание и детали кампании смотри в официальном руководстве.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://cloudfront-us-east-1.images.arcpublishing.com/dmn/ZNORXFG45FEEBIRPSZAI2EKXFU.jpg",
+  "credit": "Dallas Morning News, изображение на странице издателя",
+  "page": "https://www.dallasnews.com/business/local-companies/2020/07/01/operator-of-1225-pizza-hut-franchises-files-for-bankruptcy/"
+ }
+]
