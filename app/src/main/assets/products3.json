@@ -1,0 +1,90 @@
+[
+ {
+  "cat": "fastfood",
+  "name": "Papa John’s",
+  "label": "Органическая кампания, поддерживаемая BDS",
+  "desc": "Назван в органической категории BDS. Смотри официальный источник для описания кампании.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://s.yimg.com/ny/api/res/1.2/xlVbDVwR8ZslmlU.1pPMNw--/YXBwaWQ9aGlnaGxhbmRlcjt3PTI0MDA7aD0xNjAwO2NmPXdlYnA-/https%3A/media.zenfs.com/en/ny_post_articles_869/e99024d2638cd66281f438387e2c6724",
+  "credit": "New York Post / Yahoo, изображение на странице издателя",
+  "page": "https://www.yahoo.com/lifestyle/articles/papa-johns-desperate-michelin-star-190349352.html"
+ },
+ {
+  "cat": "fastfood",
+  "name": "Domino’s Pizza",
+  "label": "Органическая кампания / общественные призывы",
+  "desc": "Упоминается среди органических кампаний в материалах BDS и связанных кампаний. Формулировка кампании и регион указаны в источнике.",
+  "source": "CU Muslim Action Committee",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/DOMINO'S%20PIZZA.jpg?width=600",
+  "credit": "Ourlibrary, CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:DOMINO'S_PIZZA.jpg"
+ },
+ {
+  "cat": "grocery",
+  "name": "Carrefour",
+  "label": "Приоритетная цель BDS",
+  "desc": "В текущем перечне BDS, приведённом CU Muslim Action Committee, Carrefour указан как приоритетная цель. Основание кампании и обновления — по первоисточнику.",
+  "source": "CU Muslim Action Committee · BDS targets",
+  "url": "https://www.cumuslimaction.com/boycott/",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Supermercado%20Carrefour.JPG?width=600",
+  "credit": "Paulo RS Menezes, CC BY-SA 3.0 Brazil",
+  "page": "https://commons.wikimedia.org/wiki/File:Supermercado_Carrefour.JPG"
+ },
+ {
+  "cat": "produce",
+  "name": "Израильские финики",
+  "label": "Кампания по стране происхождения",
+  "desc": "BDS призывает проверять страну происхождения фиников и не покупать финики, произведённые или упакованные в Израиле или поселениях. Смотри маркировку на упаковке.",
+  "source": "BDS Movement · Ramadan campaign",
+  "url": "https://www.bdsmovement.net/es/node/4502",
+  "photo": "https://cdn.adh.reperio.news/image-c/cde389bf-e8d8-4eac-9cd4-e605b7f66480/index.jpeg?p=a%3D1%26co%3D1.05%26w%3D700%26h%3D750%26r%3Dcontain%26f%3Dwebp",
+  "credit": "Adevarul, изображение на странице издателя",
+  "page": "https://adevarul.ro/stil-de-viata/fructe-din-seminte-de-pe-vremea-lui-iisus-1999979.html"
+ },
+ {
+  "cat": "produce",
+  "name": "Израильские фрукты и овощи",
+  "label": "Кампания по стране происхождения",
+  "desc": "BDS призывает проверять происхождение сельхозпродукции, включая авокадо, зелень и цветной перец. Страна происхождения указана на упаковке конкретного товара.",
+  "source": "BDS Movement · Ramadan campaign",
+  "url": "https://www.bdsmovement.net/es/node/4502",
+  "photo": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85",
+  "credit": "Unsplash, Unsplash License; фото иллюстративное",
+  "page": "https://unsplash.com/"
+ },
+ {
+  "cat": "fuel",
+  "name": "Chevron",
+  "label": "Приоритетная цель BDS",
+  "desc": "Chevron указан в приоритетных потребительских целях BDS. Смотри руководство BDS для объяснения оснований кампании.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/ChevronInWyoming.jpg?width=600",
+  "credit": "Wikimedia Commons contributor, см. страницу файла",
+  "page": "https://commons.wikimedia.org/wiki/File:ChevronInWyoming.jpg"
+ },
+ {
+  "cat": "fuel",
+  "name": "Caltex",
+  "label": "Бренд Chevron · приоритетная цель BDS",
+  "desc": "BDS указывает Chevron, включая бренды Caltex и Texaco. Наличие и владелец АЗС зависят от страны.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://cdn6.ep.dynamics.net/s3/rw-propertyimages/123d-H3135781-129104679__1734484540-145507-166marinepde003.jpg?maxwidth=1280",
+  "credit": "Ray White Commercial, изображение на странице агентства",
+  "page": "https://raywhitecommercialsouthport.com/properties/sold-commercial/qld/southport-4215/retail/3135781"
+ },
+ {
+  "cat": "fuel",
+  "name": "Texaco",
+  "label": "Бренд Chevron · приоритетная цель BDS",
+  "desc": "BDS указывает Chevron, включая бренды Texaco и Caltex. Статус может зависеть от оператора станции в конкретной стране.",
+  "source": "BDS Movement · Guide to BDS",
+  "url": "https://www.bdsmovement.net/sites/default/files/2024-12/Guide%20to%20BDS%20Boycott%20%26%20Pressure%20Corporate%20Priority%20Targeting-30%20Nov%202024-Submitted%20by%20BDS%20movement.pdf",
+  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Texacogasstation.jpg?width=600",
+  "credit": "Aranda56, GFDL",
+  "page": "https://commons.wikimedia.org/wiki/File:Texacogasstation.jpg"
+ }
+]
