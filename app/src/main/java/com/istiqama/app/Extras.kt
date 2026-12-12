@@ -7,6 +7,11 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import java.util.TimeZone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -67,7 +72,7 @@ private fun sync(context: Context, upload: Boolean) {
     if (upload) {
         val data = JSONObject()
         prefs.all.forEach { (key, value) ->
-            if (key.startsWith("done_")) data.put(key, JSONArray(value as Set<*>))
+            if (key.startsWith("done_") || key == "fav") data.put(key, JSONArray(value as Set<*>))
             else if (key in listOf("azan", "method", "hanafi", "light")) data.put(key, value)
         }
         val field = JSONObject().put("stringValue", data.toString())
@@ -144,19 +149,7 @@ fun AccountAndCity() {
     }
 
     val wide = Modifier.fillMaxWidth()
-    Panel {
-        Text("Город вручную", style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(city, { city = it }, wide, label = { Text("Например: Грозный") }, singleLine = true)
-        Button({
-            run({
-                val found = http("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=" +
-                    URLEncoder.encode(city.trim(), "UTF-8")).getJSONArray("results").getJSONObject(0)
-                prefs.edit().putFloat("lat", found.getDouble("latitude").toFloat())
-                    .putFloat("lon", found.getDouble("longitude").toFloat()).apply()
-                "Выбран город: ${found.getString("name")}, ${found.optString("country")}"
-            }) { scheduleNext(context) }
-        }, enabled = !busy && city.isNotBlank()) { Text("Найти") }
-    }
+    CitySearch()
     Panel {
         Text("Аккаунт", style = MaterialTheme.typography.titleMedium)
         if (user == null) {
@@ -190,5 +183,111 @@ fun AccountAndCity() {
             }) { Text("Выйти") }
         }
         Text(status)
+    }
+}
+
+fun autoSync(context: Context) {
+    if (context.prefs().contains("refresh")) Thread { runCatching { sync(context, true) } }.start()
+}
+
+@Composable
+fun CitySearch(onChosen: () -> Unit = {}) {
+    val context = LocalContext.current
+    val prefs = context.prefs()
+    var query by remember { mutableStateOf("") }
+    var found by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var note by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf(prefs.getString("city", null)) }
+    LaunchedEffect(query) {
+        if (query.trim().length < 2) { found = emptyList(); note = ""; return@LaunchedEffect }
+        delay(450)
+        note = "Ищу…"
+        try {
+            val r = withContext(Dispatchers.IO) {
+                http("https://geocoding-api.open-meteo.com/v1/search?count=8&language=ru&name=" +
+                    URLEncoder.encode(query.trim(), "UTF-8"))
+            }
+            val a = r.optJSONArray("results")
+            found = if (a == null) emptyList() else List(a.length()) { a.getJSONObject(it) }
+            note = if (found.isEmpty()) "Ничего не найдено. Попробуйте написать иначе" else ""
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            note = "Нет связи с поиском. Проверьте интернет"
+        }
+    }
+    Panel {
+        Text(if (city == null) "Введите ваш город" else "Город: $city", style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp),
+            shape = RoundedCornerShape(28.dp), singleLine = true, placeholder = { Text("Например: Грозный") })
+        if (note.isNotEmpty()) Text(note, Modifier.padding(top = 8.dp))
+        found.forEach { c ->
+            val title = listOf(c.optString("name"), c.optString("admin1"), c.optString("country"))
+                .filter { it.isNotBlank() }.joinToString(", ")
+            TextButton({
+                prefs.edit().putFloat("lat", c.getDouble("latitude").toFloat())
+                    .putFloat("lon", c.getDouble("longitude").toFloat())
+                    .putString("tz", c.optString("timezone", TimeZone.getDefault().id))
+                    .putString("city", c.optString("name")).apply()
+                city = c.optString("name")
+                found = emptyList()
+                query = ""
+                scheduleNext(context)
+                onChosen()
+            }, Modifier.fillMaxWidth()) { Text(title, Modifier.fillMaxWidth()) }
+        }
+    }
+}
+
+@Composable
+fun AdjustPanel() {
+    val context = LocalContext.current
+    val prefs = context.prefs()
+    Panel {
+        Text("Поправка времени, минут", style = MaterialTheme.typography.titleMedium)
+        Text("Если мечеть показывает другое время, сдвиньте намаз здесь.", style = MaterialTheme.typography.bodySmall)
+        listOf("Фаджр", "Зухр", "Аср", "Магриб", "Иша").forEachIndexed { i, name ->
+            var v by remember { mutableIntStateOf(prefs.getInt("adj$i", 0)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(name, Modifier.weight(1f))
+                TextButton({ v--; prefs.edit().putInt("adj$i", v).apply(); scheduleNext(context) }) { Text("−") }
+                Text("$v")
+                TextButton({ v++; prefs.edit().putInt("adj$i", v).apply(); scheduleNext(context) }) { Text("+") }
+            }
+        }
+    }
+}
+
+@Composable
+fun SuggestBrand() {
+    val context = LocalContext.current
+    val prefs = context.prefs()
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+    Panel {
+        Text("Предложить бренд или оставить отзыв", style = MaterialTheme.typography.titleMedium)
+        if (!prefs.contains("refresh")) Text("Доступно после входа в аккаунт (Настройки).") else {
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp))
+            Button({
+                scope.launch {
+                    status = try {
+                        withContext(Dispatchers.IO) {
+                            val s = http("https://securetoken.googleapis.com/v1/token?key=$KEY",
+                                JSONObject().put("grant_type", "refresh_token")
+                                    .put("refresh_token", prefs.getString("refresh", "")), method = "POST")
+                            fun field(v: String) = JSONObject().put("stringValue", v)
+                            http("https://firestore.googleapis.com/v1/projects/$PROJECT/databases/(default)/documents/suggestions",
+                                JSONObject().put("fields", JSONObject().put("text", field(text))
+                                    .put("user", field(prefs.getString("email", "") ?: ""))),
+                                s.getString("id_token"), "POST")
+                        }
+                        text = ""
+                        "Спасибо, отправлено"
+                    } catch (e: Exception) { "Не отправлено: ${explain(e.message)}" }
+                }
+            }, enabled = text.isNotBlank()) { Text("Отправить") }
+            Text(status)
+        }
     }
 }
