@@ -11,6 +11,9 @@ import com.batoulapps.adhan.*
 import com.batoulapps.adhan.data.DateComponents
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.text.SimpleDateFormat
 
 val methods = listOf(
     "Всемирная исламская лига" to CalculationMethod.MUSLIM_WORLD_LEAGUE,
@@ -26,8 +29,15 @@ fun prayerTimes(context: Context, day: Calendar): List<Pair<String, Date>> {
     if (!p.contains("lat")) return emptyList()
     val params = methods[p.getInt("method", 0)].second.parameters
     params.madhab = if (p.getBoolean("hanafi", false)) Madhab.HANAFI else Madhab.SHAFI
+    params.adjustments.fajr = p.getInt("adj0", 0)
+    params.adjustments.dhuhr = p.getInt("adj1", 0)
+    params.adjustments.asr = p.getInt("adj2", 0)
+    params.adjustments.maghrib = p.getInt("adj3", 0)
+    params.adjustments.isha = p.getInt("adj4", 0)
+    val zoned = Calendar.getInstance(TimeZone.getTimeZone(p.getString("tz", TimeZone.getDefault().id)))
+    zoned.timeInMillis = day.timeInMillis
     val place = Coordinates(p.getFloat("lat", 0f).toDouble(), p.getFloat("lon", 0f).toDouble())
-    val t = PrayerTimes(place, DateComponents.from(day.time), params)
+    val t = PrayerTimes(place, DateComponents(zoned.get(Calendar.YEAR), zoned.get(Calendar.MONTH) + 1, zoned.get(Calendar.DAY_OF_MONTH)), params)
     return listOf("Фаджр" to t.fajr, "Зухр" to t.dhuhr, "Аср" to t.asr,
         "Магриб" to t.maghrib, "Иша" to t.isha)
 }
@@ -55,4 +65,8 @@ class PrayerReceiver : BroadcastReceiver() {
         }
         scheduleNext(context)
     }
+}
+
+fun timeFormat(context: Context) = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
+    timeZone = TimeZone.getTimeZone(context.prefs().getString("tz", TimeZone.getDefault().id))
 }
