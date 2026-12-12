@@ -6,6 +6,7 @@ import android.hardware.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -87,7 +88,7 @@ fun HomeScreen() {
     val all = remember(version, now / 60000) {
         (-1..1).flatMap { prayerTimes(context, Calendar.getInstance().apply { add(Calendar.DATE, it) }) }
     }
-    val today = remember(version, now / 60000) { prayerTimes(context, Calendar.getInstance()) }
+    val today = remember(version, now / 60000) { prayerTimes(context, Calendar.getInstance(), true) }
     val next = all.firstOrNull { it.second.time > now }
     val prev = all.lastOrNull { it.second.time <= now }
     val format = remember(version) { timeFormat(context) }
@@ -124,18 +125,19 @@ fun HomeScreen() {
             }
         }
     }
-    today.forEach { (name, time) ->
-        val active = next?.first == name
-        val past = time.time < now
-        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = if (active) gold.copy(alpha = 0.22f)
-                else MaterialTheme.colorScheme.surfaceContainer)) {
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text(name, Modifier.weight(1f), fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (past) 0.5f else 1f))
-                Text(format.format(time), style = MaterialTheme.typography.titleMedium,
-                    color = if (active) gold else MaterialTheme.colorScheme.onSurface.copy(alpha = if (past) 0.5f else 1f))
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            today.forEachIndexed { i, (name, time) ->
+                val active = next?.first == name
+                val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = if (time.time < now) 0.45f else 1f)
+                Row(Modifier.fillMaxWidth().background(if (active) gold.copy(alpha = 0.16f) else Color.Transparent)
+                    .padding(horizontal = 24.dp, vertical = 17.dp)) {
+                    Text(name, Modifier.weight(1f), color = muted, fontSize = 18.sp)
+                    Text(format.format(time), color = if (active) gold else muted, fontSize = 18.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
+                }
+                if (i < today.size - 1) HorizontalDivider(Modifier.padding(horizontal = 24.dp), color = Color.White.copy(alpha = 0.06f))
             }
         }
     }
