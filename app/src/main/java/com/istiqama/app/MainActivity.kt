@@ -24,6 +24,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 
@@ -38,7 +43,11 @@ class MainActivity : ComponentActivity() {
                 val bars = if (light) SystemBarStyle.light(0, 0) else SystemBarStyle.dark(0)
                 enableEdgeToEdge(bars, bars)
             }
-            MaterialTheme(colorScheme = appColors(light)) { App() }
+            MaterialTheme(colorScheme = appColors(light),
+                shapes = Shapes(medium = RoundedCornerShape(24.dp), large = RoundedCornerShape(28.dp)),
+                typography = Typography(
+                    headlineMedium = TextStyle(fontFamily = FontFamily.Serif, fontSize = 28.sp),
+                    titleMedium = TextStyle(fontFamily = FontFamily.Serif, fontSize = 18.sp, fontWeight = FontWeight.SemiBold))) { App() }
         }
     }
 }
@@ -90,7 +99,8 @@ fun findLocation(context: Context, done: () -> Unit) {
             if (location == null) fail() else {
                 context.prefs().edit()
                     .putFloat("lat", location.latitude.toFloat())
-                    .putFloat("lon", location.longitude.toFloat()).apply()
+                    .putFloat("lon", location.longitude.toFloat())
+                    .putString("tz", java.util.TimeZone.getDefault().id).putString("city", "По GPS").apply()
                 scheduleNext(context)
                 done()
             }
@@ -139,6 +149,7 @@ fun SettingsScreen() {
         Button({ ContextCompat.startForegroundService(context, service) }) { Text("▶ Проверить") }
         OutlinedButton({ context.stopService(service) }) { Text("■ Стоп") }
     }
+    AdjustPanel()
     HorizontalDivider()
     Text("Метод расчёта", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
     methods.forEachIndexed { i, item ->
