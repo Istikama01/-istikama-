@@ -52,36 +52,25 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
-    val tabs = listOf(
-        "Главная" to Icons.Filled.Home,
-        "Кибла" to Icons.Filled.LocationOn,
-        "Намазы" to Icons.Filled.CheckCircle,
-        "Бойкот" to Icons.Filled.ShoppingCart,
-        "Настройки" to Icons.Filled.Settings
-    )
+    val tabs = listOf("Сегодня" to Icons.Filled.Home, "Сервисы" to Icons.Filled.List, "Настройки" to Icons.Filled.Settings)
     var tab by rememberSaveable { mutableIntStateOf(0) }
     BackHandler(enabled = tab != 0) { tab = 0 }
-
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(tabs[tab].first) }) },
-        bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { i, (name, icon) ->
-                    NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(icon, null) }, label = { Text(name) })
-                }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            tabs.forEachIndexed { i, (name, icon) ->
+                NavigationBarItem(selected = tab == i, onClick = { tab = i },
+                    icon = { Icon(icon, null) }, label = { Text(name) })
             }
         }
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
+    }) { padding ->
+        Column(Modifier.padding(padding).statusBarsPadding().fillMaxSize().verticalScroll(rememberScrollState())) {
+            Text(tabs[tab].first, Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.headlineMedium)
             when (tab) {
                 0 -> HomeScreen()
-                1 -> QiblaScreen()
-                2 -> TrackerScreen()
-                3 -> BoycottScreen()
+                1 -> ServicesScreen()
                 else -> SettingsScreen()
             }
         }
