@@ -1,6 +1,7 @@
 package com.istiqama.app
 
 import android.Manifest
+import android.widget.Toast
 import android.hardware.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,11 +43,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 val lightTheme = mutableStateOf(false)
-private val gold = Color(0xFFD8B66B)
+private val gold = Color(0xFFE3BD6F)
 
 fun appColors(light: Boolean): ColorScheme {
-    val bg = Color(if (light) 0xFFEDF1E9 else 0xFF0B1412)
-    val panel = Color(if (light) 0xFFFFFFFF else 0xFF14231F)
+    val bg = Color(if (light) 0xFFEDF1E9 else 0xFF08110E)
+    val panel = Color(if (light) 0xFFFFFFFF else 0xFF112019)
     val text = Color(if (light) 0xFF1B2B23 else 0xFFF4F3E9)
     val muted = Color(if (light) 0xFF617268 else 0xFFA9B8AE)
     val accent = if (light) Color(0xFF7A5C16) else gold
@@ -68,26 +69,37 @@ fun Panel(content: @Composable ColumnScope.() -> Unit) {
 fun HomeScreen() {
     val context = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
+    var change by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    val today = remember(version) { prayerTimes(context, Calendar.getInstance()) }
-    val next = (-1..1).flatMap {
-        prayerTimes(context, Calendar.getInstance().apply { add(Calendar.DATE, it) })
-    }.firstOrNull { it.second.time > now }
-    val format = SimpleDateFormat("HH:mm", Locale.getDefault())
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         findLocation(context) { version++ }
     }
-
+    val gps = {
+        ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS))
+    }
+    val hasCity = context.prefs().contains("lat")
+    if (!hasCity || change) CitySearch { version++; change = false }
+    if (!hasCity) {
+        OutlinedButton(gps, Modifier.padding(16.dp).fillMaxWidth()) { Text("Определить по GPS") }
+        return
+    }
+    val all = remember(version, now / 60000) {
+        (-1..1).flatMap { prayerTimes(context, Calendar.getInstance().apply { add(Calendar.DATE, it) }) }
+    }
+    val today = remember(version, now / 60000) { prayerTimes(context, Calendar.getInstance()) }
+    val next = all.firstOrNull { it.second.time > now }
+    val prev = all.lastOrNull { it.second.time <= now }
+    val format = remember(version) { timeFormat(context) }
     val hijri = HijrahDate.now()
     val months = listOf("мухаррам", "сафар", "раби аль-авваль", "раби ас-сани", "джумада аль-уля",
         "джумада ас-сани", "раджаб", "шаабан", "рамадан", "шавваль", "зуль-каада", "зуль-хиджа")
-    Box(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(28.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xFF1F5A47), Color(0xFF0E241D))))) {
+    Box(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(32.dp))
+        .background(Brush.verticalGradient(listOf(Color(0xFF237058), Color(0xFF0A2A21), Color(0xFF06130F))))) {
         Canvas(Modifier.matchParentSize()) {
             val w = size.width
             val h = size.height
-            val shade = gold.copy(alpha = 0.18f)
+            val shade = gold.copy(alpha = 0.16f)
             drawArc(shade, 180f, 180f, true, Offset(w * 0.58f, h * 0.62f), Size(w * 0.3f, h * 0.5f))
             drawRect(shade, Offset(w * 0.55f, h * 0.86f), Size(w * 0.36f, h * 0.14f))
             listOf(0.51f, 0.92f).forEach { x ->
@@ -96,36 +108,41 @@ fun HomeScreen() {
             }
         }
         Column(Modifier.padding(24.dp)) {
-            Text("${hijri.get(ChronoField.DAY_OF_MONTH)} ${months[hijri.get(ChronoField.MONTH_OF_YEAR) - 1]} " +
-                "${hijri.get(ChronoField.YEAR)} г. х.", color = gold)
-            Spacer(Modifier.height(16.dp))
-            if (next == null) Text("Определите местоположение", color = Color.White) else {
+            Text("${context.prefs().getString("city", "")} · ${hijri.get(ChronoField.DAY_OF_MONTH)} " +
+                "${months[hijri.get(ChronoField.MONTH_OF_YEAR) - 1]} ${hijri.get(ChronoField.YEAR)}", color = gold)
+            Spacer(Modifier.height(18.dp))
+            if (next != null) {
                 val left = (next.second.time - now) / 1000
-                Text("До намаза ${next.first}", color = Color.White)
-                Text(String.format("%02d:%02d:%02d", left / 3600, left / 60 % 60, left % 60),
-                    color = Color.White, style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Serif)
+                Text("До намаза ${next.first}", color = Color.White.copy(alpha = 0.85f))
+                Text(String.format("%02d:%02d:%02d", left / 3600, left / 60 % 60, left % 60), color = Color.White,
+                    style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Serif)
                 Text("в ${format.format(next.second)}", color = gold)
+                val frac = if (prev == null) 0f else
+                    ((now - prev.second.time).toFloat() / (next.second.time - prev.second.time)).coerceIn(0f, 1f)
+                LinearProgressIndicator({ frac }, Modifier.fillMaxWidth().padding(top = 14.dp),
+                    color = gold, trackColor = Color.White.copy(alpha = 0.15f))
             }
         }
     }
     today.forEach { (name, time) ->
         val active = next?.first == name
+        val past = time.time < now
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = if (active) gold.copy(alpha = 0.25f)
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = if (active) gold.copy(alpha = 0.22f)
                 else MaterialTheme.colorScheme.surfaceContainer)) {
-            Row(Modifier.padding(18.dp)) {
-                Text(name, Modifier.weight(1f), fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
-                Text(format.format(time), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Text(name, Modifier.weight(1f), fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (past) 0.5f else 1f))
+                Text(format.format(time), style = MaterialTheme.typography.titleMedium,
+                    color = if (active) gold else MaterialTheme.colorScheme.onSurface.copy(alpha = if (past) 0.5f else 1f))
             }
         }
     }
-    Button(
-        onClick = {
-            ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS))
-        },
-        modifier = Modifier.padding(16.dp).fillMaxWidth()
-    ) { Text("Определить местоположение") }
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton({ change = !change }) { Text("Сменить город") }
+        OutlinedButton(gps) { Text("По GPS") }
+    }
 }
 
 @Composable
@@ -187,7 +204,8 @@ fun QiblaScreen() {
 
 @Composable
 fun TrackerScreen() {
-    val prefs = LocalContext.current.prefs()
+    val context = LocalContext.current
+    val prefs = context.prefs()
     val key = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     val today = "done_" + key.format(Date())
     var done by remember { mutableStateOf(prefs.getStringSet(today, emptySet())!!.toSet()) }
@@ -202,6 +220,7 @@ fun TrackerScreen() {
                 Checkbox(name in done, { on ->
                     done = if (on) done + name else done - name
                     prefs.edit().putStringSet(today, done).apply()
+                    autoSync(context)
                 })
             }
         )
@@ -238,8 +257,10 @@ fun BoycottScreen() {
         return
     }
     val products = loaded.getOrThrow()
+    val prefs = context.prefs()
+    var favs by remember { mutableStateOf(prefs.getStringSet("fav", emptySet())!!.toSet()) }
     var category by remember { mutableStateOf("") }
-    val categories = listOf("" to "Все", "drinks" to "Напитки", "snacks" to "Снеки", "fastfood" to "Фастфуд",
+    val categories = listOf("" to "Все", "fav" to "♥ Закладки", "drinks" to "Напитки", "snacks" to "Снеки", "fastfood" to "Фастфуд",
         "grocery" to "Продукты", "produce" to "Овощи и фрукты", "fuel" to "Заправки", "tech" to "Техника",
         "services" to "Услуги", "other" to "Другое")
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -251,7 +272,7 @@ fun BoycottScreen() {
     OutlinedTextField(query, { query = it }, label = { Text("Поиск бренда") },
         singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     Panel { Text("Информация может меняться. Бойкот и халяль/харам — разные вопросы. Проверяйте источник.") }
-    products.filter { category == "" || it.optString("cat") == category }.filter { it.optString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
+    products.filter { category == "" || (category == "fav" && it.optString("name") in favs) || it.optString("cat") == category }.filter { it.optString("name").contains(query.trim(), ignoreCase = true) }.forEach { p ->
         Panel {
             if (p.has("photo")) {
                 AsyncImage(ImageRequest.Builder(context).data(p.optString("photo"))
@@ -262,7 +283,17 @@ fun BoycottScreen() {
             Text(p.optString("name"), style = MaterialTheme.typography.titleMedium)
             Text(p.optString("label"), color = MaterialTheme.colorScheme.primary)
             Text(p.optString("desc"), style = MaterialTheme.typography.bodySmall)
+            TextButton({
+                val name = p.optString("name")
+                if (!prefs.contains("refresh")) Toast.makeText(context, "Войдите в аккаунт (Настройки), чтобы сохранять закладки", Toast.LENGTH_LONG).show()
+                else {
+                    favs = if (name in favs) favs - name else favs + name
+                    prefs.edit().putStringSet("fav", favs).apply()
+                    autoSync(context)
+                }
+            }) { Text(if (p.optString("name") in favs) "♥ В закладках" else "♡ В закладки") }
             TextButton({ runCatching { links.openUri(p.optString("url")) } }) { Text(p.optString("source", "Источник")) }
         }
     }
+    SuggestBrand()
 }
