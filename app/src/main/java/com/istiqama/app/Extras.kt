@@ -228,7 +228,8 @@ fun CitySearch(onChosen: () -> Unit = {}) {
                 prefs.edit().putFloat("lat", c.getDouble("latitude").toFloat())
                     .putFloat("lon", c.getDouble("longitude").toFloat())
                     .putString("tz", c.optString("timezone", TimeZone.getDefault().id))
-                    .putString("city", c.optString("name")).apply()
+                    .putString("city", c.optString("name"))
+                    .putInt("method", if (c.optString("name") == "Грозный") 4 else prefs.getInt("method", 0)).apply()
                 city = c.optString("name")
                 found = emptyList()
                 query = ""
