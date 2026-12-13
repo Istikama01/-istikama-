@@ -2,13 +2,16 @@ package com.istiqama.app
 
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,14 +24,29 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServicesScreen() {
     var open by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = open != null) { open = null }
+    val names = mapOf("qibla" to "Кибла", "azkar" to "Азкары", "boycott" to "Бойкот")
+    if (open != null && open != "quran") {
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton({ open = null }) { Icon(Icons.Filled.ArrowBack, null) }
+            Text(names[open] ?: "", style = MaterialTheme.typography.titleMedium)
+        }
+        when (open) {
+            "qibla" -> QiblaScreen()
+            "azkar" -> AzkarScreen()
+            else -> BoycottScreen()
+        }
+        return
+    }
     val tiles = listOf(
-        listOf(Triple("Кибла", Color(0xFF1B9AD6), "qibla") to "🧭", Triple("Священный Коран", Color(0xFF1E9E5A), "quran") to "📖"),
-        listOf(Triple("Азкары", Color(0xFF5B5BE0), "azkar") to "📿", Triple("Бойкот", Color(0xFFD94A3D), "boycott") to "🛒"))
+        listOf(Triple("Кибла", Color(0xFF1B9AD6), "qibla") to Icons.Outlined.LocationOn, Triple("Священный Коран", Color(0xFF1E9E5A), "quran") to Icons.Outlined.Star),
+        listOf(Triple("Азкары", Color(0xFF5B5BE0), "azkar") to Icons.Outlined.Favorite, Triple("Бойкот", Color(0xFFD94A3D), "boycott") to Icons.Outlined.ShoppingCart))
     tiles.forEach { row ->
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { (tile, icon) ->
@@ -36,28 +54,29 @@ fun ServicesScreen() {
                 Box(Modifier.weight(1f).height(150.dp).clip(RoundedCornerShape(28.dp))
                     .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.6f))))
                     .clickable { open = id }.padding(18.dp)) {
-                    Text(icon, Modifier.align(Alignment.TopStart), fontSize = 34.sp)
+                    Icon(icon, null, Modifier.align(Alignment.TopStart).size(38.dp), tint = Color.White)
                     Text(title, Modifier.align(Alignment.BottomStart), color = Color.White,
                         style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
     }
-    if (open != null) ModalBottomSheet({ open = null }, sheetState = rememberModalBottomSheetState(true)) {
-        Column(Modifier.fillMaxHeight(0.92f)) {
-            when (open) {
-                "quran" -> AndroidView({ ctx ->
+    if (open == "quran") Dialog({ open = null }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().padding(top = 36.dp), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = Color(0xFF1B1B1D)) {
+            Column {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Священный Коран", Modifier.weight(1f), color = Color.White)
+                    IconButton({ open = null }) { Icon(Icons.Filled.Close, null, tint = Color.White) }
+                }
+                AndroidView({ ctx ->
                     WebView(ctx).apply {
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         webViewClient = WebViewClient()
                         loadUrl("https://quran.com/ru")
                     }
-                }, Modifier.fillMaxSize())
-                "azkar" -> AzkarScreen()
-                else -> Column(Modifier.verticalScroll(rememberScrollState())) {
-                    if (open == "qibla") QiblaScreen() else BoycottScreen()
-                }
+                }, Modifier.fillMaxWidth().weight(1f))
             }
         }
     }
@@ -69,7 +88,7 @@ fun AzkarScreen() {
     var step by remember { mutableIntStateOf(0) }
     var count by remember { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Тасбих после намаза", color = MaterialTheme.colorScheme.primary)
         Text(items[step].first, style = MaterialTheme.typography.headlineMedium)
         Box(Modifier.padding(32.dp).size(230.dp).clip(CircleShape)
