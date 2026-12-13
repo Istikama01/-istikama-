@@ -69,7 +69,8 @@ fun appColors(light: Boolean): ColorScheme {
 fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, gold.copy(alpha = 0.22f)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))) {
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
+            contentColor = MaterialTheme.colorScheme.onSurface)) {
         Column(Modifier.padding(16.dp), content = content)
     }
 }
