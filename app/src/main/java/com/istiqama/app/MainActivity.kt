@@ -73,7 +73,7 @@ fun App() {
     }
     Box(Modifier.fillMaxSize().then(if (lightTheme.value) Modifier.background(MaterialTheme.colorScheme.background)
         else Modifier.background(Brush.verticalGradient(sky)).drawBehind { ornament() })) {
-    Scaffold(containerColor = Color.Transparent, bottomBar = {
+    Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, bottomBar = {
         NavigationBar {
             tabs.forEachIndexed { i, (name, icon) ->
                 NavigationBarItem(selected = tab == i, onClick = { tab = i },
@@ -134,6 +134,7 @@ fun findLocation(context: Context, done: () -> Unit) {
 fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(text) },
         leadingContent = { RadioButton(selected, onClick) }
     )
