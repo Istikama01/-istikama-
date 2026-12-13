@@ -6,6 +6,12 @@ import android.hardware.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,7 +50,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 val lightTheme = mutableStateOf(false)
-private val gold = Color(0xFFE3BD6F)
+private val gold = Color(0xFFD4AF37)
 
 fun appColors(light: Boolean): ColorScheme {
     val bg = Color(if (light) 0xFFEDF1E9 else 0xFF08110E)
@@ -61,7 +67,9 @@ fun appColors(light: Boolean): ColorScheme {
 
 @Composable
 fun Panel(content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, gold.copy(alpha = 0.22f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))) {
         Column(Modifier.padding(16.dp), content = content)
     }
 }
@@ -145,63 +153,6 @@ fun HomeScreen() {
         OutlinedButton({ change = !change }) { Text("Сменить город") }
         OutlinedButton(gps) { Text("По GPS") }
     }
-}
-
-@Composable
-fun QiblaScreen() {
-    val context = LocalContext.current
-    val prefs = context.prefs()
-    if (!prefs.contains("lat")) {
-        Panel { Text("Сначала определите местоположение на главной.") }
-        return
-    }
-    val lat = prefs.getFloat("lat", 0f)
-    val lon = prefs.getFloat("lon", 0f)
-    val bearing = Qibla(Coordinates(lat.toDouble(), lon.toDouble())).direction.toFloat()
-    val declination = GeomagneticField(lat, lon, 0f, System.currentTimeMillis()).declination
-    var heading by remember { mutableStateOf<Float?>(null) }
-    DisposableEffect(Unit) {
-        val manager = context.getSystemService(SensorManager::class.java)
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                val matrix = FloatArray(9)
-                val angles = FloatArray(3)
-                SensorManager.getRotationMatrixFromVector(matrix, event.values)
-                SensorManager.getOrientation(matrix, angles)
-                heading = Math.toDegrees(angles[0].toDouble()).toFloat()
-            }
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-        manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
-            manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
-        }
-        onDispose { manager.unregisterListener(listener) }
-    }
-    val turn = heading?.let { (bearing - it - declination + 900f) % 360f - 180f }
-    val aligned = turn != null && abs(turn) < 5f
-    val haptic = LocalHapticFeedback.current
-    LaunchedEffect(aligned) { if (aligned) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
-    val color = if (aligned) Color(0xFF80AD8B) else gold
-
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.padding(24.dp).size(280.dp).rotate(turn ?: 0f)) {
-            drawCircle(color.copy(alpha = 0.15f))
-            drawPath(Path().apply {
-                moveTo(center.x, size.height * 0.08f)
-                lineTo(center.x + size.width * 0.1f, center.y)
-                lineTo(center.x - size.width * 0.1f, center.y)
-                close()
-            }, color)
-        }
-        Text("${bearing.roundToInt()}° от севера", style = MaterialTheme.typography.headlineSmall)
-        Text(when {
-            turn == null -> "Компас недоступен"
-            aligned -> "Вы смотрите в сторону киблы"
-            turn > 0 -> "Поверните вправо"
-            else -> "Поверните влево"
-        })
-    }
-    Panel { Text("Держите телефон горизонтально, вдали от магнитов. Для калибровки опишите им восьмёрку.") }
 }
 
 @Composable
@@ -298,4 +249,15 @@ fun BoycottScreen() {
         }
     }
     SuggestBrand()
+}
+
+/** Тонкий исламский орнамент: восьмиконечные звёзды низкой прозрачности. */
+fun DrawScope.ornament() {
+    val step = 130.dp.toPx()
+    val s = step * 0.16f
+    for (y in 0..(size.height / step).toInt() + 1) for (x in 0..(size.width / step).toInt() + 1) {
+        val o = Offset(x * step + (if (y % 2 == 1) step / 2 else 0f), y * step)
+        drawRect(gold.copy(alpha = 0.05f), Offset(o.x - s, o.y - s), Size(2 * s, 2 * s), style = Stroke(1.5f))
+        rotate(45f, o) { drawRect(gold.copy(alpha = 0.05f), Offset(o.x - s, o.y - s), Size(2 * s, 2 * s), style = Stroke(1.5f)) }
+    }
 }
